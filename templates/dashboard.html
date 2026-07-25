@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header class="header" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: var(--glass-bg); backdrop-filter: blur(16px); border-radius: 12px; margin-bottom: 2rem; border: 1px solid var(--glass-border);">
+    <h1 class="dashboard-title" style="margin: 0; font-size: 1.8rem;">Smart Emotion Detection & Wellness Assistant</h1>
+    <nav class="top-navbar" style="display: flex; align-items: center; gap: 1.5rem;">
+        <button id="btn-about" class="nav-item" style="background: none; border: none; cursor: pointer; color: var(--text-primary); font-size: 1rem;">About</button>
+        <button id="btn-settings" class="nav-item" style="background: none; border: none; cursor: pointer; color: var(--text-primary); font-size: 1rem;">Settings</button>
+        <button id="theme-toggle" class="theme-toggle" title="Toggle Theme (T)">🌓</button>
+        <div class="user-profile">
+            <div class="avatar" style="width: 40px; height: 40px;"></div>
+        </div>
+    </nav>
+</header>
+
+<div class="dashboard-grid">
+    <!-- Camera/Upload Section -->
+    <div class="media-section">
+        <div class="card glass-effect webcam-card">
+            <h3 class="card-title">Live Webcam</h3>
+            <div class="placeholder-area" id="webcam-placeholder" style="position: relative; overflow: hidden;">
+                <p id="webcam-text">Webcam preview will appear here</p>
+                <video id="camera-stream" autoplay playsinline style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; position: absolute; top: 0; left: 0;"></video>
+                <canvas id="bounding-box-canvas" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" id="btn-start-camera" style="flex: 1;">Start Camera</button>
+                <button class="btn btn-secondary" id="btn-stop-camera" style="display: none; flex: 1; border-color: #ef4444; color: #ef4444;">Stop Camera</button>
+            </div>
+        </div>
+
+        <div class="card glass-effect upload-card">
+            <h3 class="card-title">Upload Image</h3>
+            <div class="placeholder-area" id="upload-placeholder" style="position: relative; overflow: hidden; cursor: pointer;">
+                <p id="upload-text">Drag & Drop or Click to Upload</p>
+                <img id="image-preview" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; position: absolute; top: 0; left: 0;" alt="Upload Preview">
+                <input type="file" id="file-upload" accept="image/*" style="display: none;">
+            </div>
+            <button class="btn btn-secondary" id="btn-upload-image">Upload Image</button>
+        </div>
+    </div>
+
+    <!-- Analysis Section -->
+    <div class="analysis-section">
+        <div class="card glass-effect analysis-card">
+            <h3 class="card-title">Analysis Results</h3>
+            <div class="placeholder-area" id="analysis-placeholder">
+                <div id="analysis-idle">
+                    <p>Emotion analysis results will appear here</p>
+                </div>
+                <div id="analysis-loading" style="display: none; text-align: center;">
+                    <div class="spinner"></div>
+                    <p>Processing image...</p>
+                </div>
+                <div id="analysis-result" style="display: none; text-align: left; width: 100%; padding: 0 20px;">
+                    <p style="margin-bottom: 10px; font-size: 1.2rem;"><strong>Emotion:</strong> <span id="res-emotion" style="color: var(--accent); font-weight: bold;"></span> <span id="res-emoji"></span></p>
+                    <p style="margin-bottom: 5px;"><strong>Confidence:</strong> <span id="res-confidence"></span>%</p>
+                    <div class="progress-container" style="margin-bottom: 10px;">
+                        <div id="res-confidence-bar" class="progress-bar"></div>
+                    </div>
+                    <p style="margin-bottom: 10px; font-size: 0.9rem;"><strong>Face Bounding Box:</strong> <span id="res-box"></span></p>
+                    <p style="margin-bottom: 10px; font-size: 0.9rem;"><strong>Face Detected:</strong> <span id="res-detected">True</span></p>
+                    <p style="font-size: 0.9rem;"><strong>Processing Time:</strong> <span id="res-time"></span> ms</p>
+                </div>
+            </div>
+            <button class="btn btn-accent" id="btn-analyze" title="Analyze (A)">Analyze Emotion</button>
+            <canvas id="hidden-canvas" style="display: none;"></canvas>
+        </div>
+
+        <div class="card glass-effect wellness-card">
+            <h3 class="card-title">Wellness Tips</h3>
+            <div class="placeholder-area" id="wellness-placeholder" style="flex-direction: column; text-align: center; padding: 20px;">
+                <p>Personalized wellness suggestions based on your mood</p>
+            </div>
+            <div id="wellness-content" style="display: none; text-align: center; padding: 20px;">
+                <p id="wellness-quote" style="font-style: italic; margin-bottom: 15px; color: var(--text-secondary);"></p>
+                <p id="wellness-suggestion" style="font-weight: 600; color: var(--text-primary);"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History & Analytics Section -->
+<div class="dashboard-grid" style="margin-top: 2rem;">
+    <div class="card glass-effect">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 class="card-title">Recent Emotion History</h3>
+            <button class="btn btn-secondary" id="btn-clear-history" style="padding: 0.5rem 1rem;">Clear History</button>
+        </div>
+        <div id="history-list" style="display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto;">
+            <!-- History items injected via JS -->
+            <p style="color: var(--text-secondary);">No history yet.</p>
+        </div>
+    </div>
+
+    <div class="card glass-effect">
+        <h3 class="card-title" style="margin-bottom: 1.5rem;">Emotion Statistics</h3>
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 2rem;">
+            <div style="height: 250px; display: flex; justify-content: center;">
+                <canvas id="emotion-chart"></canvas>
+            </div>
+            <div style="height: 250px;">
+                <canvas id="emotion-bar-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="about-modal" class="modal" style="display: none;">
+    <div class="modal-content glass-effect">
+        <span class="close-modal">&times;</span>
+        <h2>About MoodVision AI</h2>
+        <p>A professional web application that detects human emotions from webcam streams and uploaded images using advanced Computer Vision and ONNX Runtime.</p>
+        <p><strong>Keyboard Shortcuts:</strong></p>
+        <ul>
+            <li><code>C</code> : Start Camera</li>
+            <li><code>U</code> : Upload Image</li>
+            <li><code>A</code> : Analyze Emotion</li>
+            <li><code>T</code> : Toggle Theme</li>
+            <li><code>Esc</code> : Close Modals</li>
+        </ul>
+    </div>
+</div>
+
+<div id="settings-modal" class="modal" style="display: none;">
+    <div class="modal-content glass-effect">
+        <span class="close-modal">&times;</span>
+        <h2>Settings</h2>
+        <p>Settings panel implementation is ready for future configuration options.</p>
+    </div>
+</div>
+{% endblock %}
