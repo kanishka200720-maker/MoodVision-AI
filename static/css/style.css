@@ -350,3 +350,28 @@ body {
     color: var(--text-secondary);
 }
 
+
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column !important;
+        gap: 1rem;
+        padding: 1rem !important;
+        text-align: center;
+    }
+    .top-navbar {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .dashboard-title {
+        font-size: 1.5rem !important;
+    }
+    .card {
+        padding: 1.5rem;
+    }
+    .sidebar {
+        padding: 1rem;
+    }
+}
+
