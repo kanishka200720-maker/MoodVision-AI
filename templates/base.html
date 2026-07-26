@@ -41,7 +41,10 @@
 
     <!-- SPA VIEW: Dashboard App -->
     <section id="dashboard-app" class="spa-view app-container">
-        <!-- Sidebar -->
+        <!-- Drawer Overlay -->
+        <div id="drawer-overlay"></div>
+        
+        <!-- Sidebar Drawer -->
         <aside class="sidebar glass-effect">
             <div class="logo-container">
                 <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
@@ -64,7 +67,7 @@
         <main class="main-content">
             <!-- Top Navbar -->
             <header class="top-navbar">
-                <button id="mobile-menu-btn" class="icon-btn" style="display: none;"><i class="fa-solid fa-bars"></i></button>
+                <button class="hamburger-btn" id="drawer-toggle-btn"><i class="fa-solid fa-bars"></i></button>
                 <div class="top-search">
                     <i class="fa-solid fa-magnifying-glass" style="color: var(--text-secondary);"></i>
                     <input type="text" placeholder="Search analytics or history...">
@@ -114,6 +117,44 @@
                 <button class="btn btn-outline" id="btn-export-data" style="flex: 1;"><i class="fa-solid fa-download"></i> Export Data</button>
                 <button class="btn btn-danger" id="btn-reset-data" style="flex: 1;"><i class="fa-solid fa-triangle-exclamation"></i> Reset System</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Hidden A4 PDF Report Template -->
+    <div id="pdf-export-container">
+        <h1 id="pdf-title">MoodVision AI - Analysis Report</h1>
+        <p class="subtitle" id="pdf-date">Generated: --</p>
+        
+        <div class="pdf-grid" style="margin-bottom: 20px;">
+            <div class="pdf-card">
+                <h3>Latest Analysis</h3>
+                <p style="font-size: 24px; font-weight: bold; margin-bottom: 5px;" id="pdf-current-emotion">--</p>
+                <p style="color: #3b82f6; font-size: 16px; font-weight: bold;" id="pdf-current-conf">--</p>
+            </div>
+            <div class="pdf-card">
+                <h3>Wellness Suggestion</h3>
+                <p style="font-size: 14px; font-style: italic;" id="pdf-wellness-quote">--</p>
+                <p style="font-size: 14px; margin-top: 5px;"><strong id="pdf-wellness-act">--</strong></p>
+            </div>
+        </div>
+
+        <div class="pdf-grid">
+            <div class="pdf-card">
+                <h3>Emotion Distribution</h3>
+                <div class="pdf-chart-container">
+                    <img id="pdf-chart-dist" src="" alt="Distribution">
+                </div>
+            </div>
+            <div class="pdf-card">
+                <h3>Confidence Trend</h3>
+                <div class="pdf-chart-container">
+                    <img id="pdf-chart-trend" src="" alt="Trend">
+                </div>
+            </div>
+        </div>
+
+        <div class="pdf-footer">
+            MoodVision AI - Final Year Engineering Project
         </div>
     </div>
 

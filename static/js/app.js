@@ -43,15 +43,31 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Drawer Logic ---
+    const sidebar = document.querySelector('.sidebar');
+    const drawerOverlay = document.getElementById('drawer-overlay');
+    
+    function closeDrawer() {
+        sidebar.classList.remove('open');
+        drawerOverlay.classList.remove('active');
+    }
+    
+    document.getElementById('drawer-toggle-btn')?.addEventListener('click', () => {
+        sidebar.classList.add('open');
+        drawerOverlay.classList.add('active');
+    });
+    
+    drawerOverlay?.addEventListener('click', closeDrawer);
+
+    // --- SPA Navigation ---
     const sectionMap = {
-        'view-dashboard': 'section-dashboard',
-        'view-camera': 'section-camera',
-        'view-upload': 'section-upload',
-        'view-analytics': 'section-analytics',
-        'view-history': 'section-history'
+        'view-dashboard': 'view-dashboard',
+        'view-camera': 'view-dashboard',
+        'view-upload': 'view-upload',
+        'view-analytics': 'view-analytics',
+        'view-history': 'view-history'
     };
 
-    // Sidebar Navigation
     const navItems = document.querySelectorAll('.nav-menu .nav-item[data-target]');
     navItems.forEach(item => {
         item.addEventListener('click', (e) => {
@@ -61,15 +77,14 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const targetId = sectionMap[item.getAttribute('data-target')];
             if (targetId) {
-                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+                // Hide all spa-sections
+                document.querySelectorAll('.spa-section').forEach(sec => sec.classList.remove('active'));
+                // Show targeted section
+                document.getElementById(targetId)?.classList.add('active');
             }
-
-            document.querySelector('.sidebar').classList.remove('open');
+            
+            closeDrawer();
         });
-    });
-
-    document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
-        document.querySelector('.sidebar').classList.toggle('open');
     });
 
     // --- Core Logic Variables ---
@@ -209,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const data = await response.json();
-            const latency = Math.round(performance.now() - startTime);
+            const latency = data.processing_time_ms ? Math.round(data.processing_time_ms) : null;
 
             if (!response.ok || data.error) {
                 throw new Error(data.error || 'Analysis failed');
@@ -252,8 +267,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const offset = 314 - (314 * (conf / 100));
         setTimeout(() => { circle.style.strokeDashoffset = offset; }, 100);
 
-        document.getElementById('res-time').textContent = latency + ' ms';
-        document.getElementById('res-box').textContent = `[${data.box.join(', ')}]`;
+        // Latency
+        const timeEl = document.getElementById('res-time');
+        if (latency !== null) {
+            timeEl.parentElement.style.display = 'flex';
+            timeEl.textContent = latency + ' ms';
+        } else {
+            timeEl.parentElement.style.display = 'none';
+        }
 
         // Update Wellness AI
         document.getElementById('wellness-placeholder').style.display = 'none';
@@ -420,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <img src="${item.thumb}" class="timeline-thumb" alt="thumb">
                 <div class="timeline-content">
                     <strong style="font-size: 1.1rem; color: var(--text-primary);">${item.emotion}</strong> <span style="color: var(--accent); font-weight: bold; margin-left: 10px;">${item.confidence}%</span>
-                    <div style="font-size: 0.8rem; color: var(--text-secondary);"><i class="fa-regular fa-clock"></i> ${new Date(item.timestamp).toLocaleString()} | Latency: ${item.latency}ms</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);"><i class="fa-regular fa-clock"></i> ${new Date(item.timestamp).toLocaleString()}${item.latency ? ' | Latency: ' + item.latency + 'ms' : ''}</div>
                 </div>
                 <i class="fa-solid fa-trash timeline-action" data-id="${item.id}"></i>
             `;
@@ -588,17 +609,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Report Generation using html2pdf
     document.querySelector('.nav-item[data-target="view-reports"]')?.addEventListener('click', () => {
-        const el = document.getElementById('pdf-report-content');
-        if (el && typeof html2pdf !== 'undefined') {
-            showToast('Generating PDF Report...', 'success');
+        const pdfEl = document.getElementById('pdf-export-container');
+        if (pdfEl && typeof html2pdf !== 'undefined') {
+            showToast('Generating A4 PDF Report...', 'success');
+            
+            // Populate data
+            document.getElementById('pdf-date').textContent = "Generated: " + new Date().toLocaleString();
+            document.getElementById('pdf-current-emotion').textContent = document.getElementById('kpi-current').textContent;
+            document.getElementById('pdf-current-conf').textContent = document.getElementById('kpi-avg').textContent;
+            document.getElementById('pdf-wellness-quote').textContent = document.getElementById('wellness-quote').textContent;
+            document.getElementById('pdf-wellness-act').textContent = document.getElementById('wellness-activity').textContent;
+            
+            // Get chart canvases as base64 images
+            const distCanvas = document.getElementById('chart-distribution');
+            const trendCanvas = document.getElementById('chart-trend');
+            if (distCanvas) document.getElementById('pdf-chart-dist').src = distCanvas.toDataURL('image/jpeg', 1.0);
+            if (trendCanvas) document.getElementById('pdf-chart-trend').src = trendCanvas.toDataURL('image/jpeg', 1.0);
+            
+            // Show momentarily for html2pdf to read
+            pdfEl.style.display = 'block';
+            
             const opt = {
-                margin: 0.5,
+                margin: 0,
                 filename: 'MoodVision_AI_Report.pdf',
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+                jsPDF: { unit: 'px', format: [1123, 794], orientation: 'landscape' }
             };
-            html2pdf().set(opt).from(el).save();
+            
+            html2pdf().set(opt).from(pdfEl).save().then(() => {
+                pdfEl.style.display = 'none'; // hide it back
+            });
         } else {
             showToast('PDF generation failed. Reload page.', 'error');
         }
