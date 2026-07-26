@@ -225,6 +225,21 @@ input:checked + .slider:before { transform: translateX(24px); }
     .top-search { display: none; }
     .landing-title { font-size: 3rem; }
 }
+@media (max-width: 768px) {
+    .main-content { padding: 1rem; }
+    .card { padding: 1rem; }
+    .grid-12 { gap: 1rem; }
+    .landing-title { font-size: 2.2rem; }
+    .landing-subtitle { font-size: 1.1rem; }
+    .landing-actions { flex-direction: column; width: 100%; padding: 0 2rem; }
+    .landing-actions .btn { width: 100%; }
+    .stat-card { padding: 1rem; }
+    .stat-info p { font-size: 1.5rem; }
+    .modal-box { padding: 1.5rem; }
+    /* Ensure action buttons in camera panel wrap nicely on mobile */
+    .camera-container + div { flex-wrap: wrap; }
+    .camera-container + div .btn { flex: 1 1 100%; }
+}
 
 /* Hidden PDF A4 Print Layout */
 #pdf-export-container { display: none; background: #fff; color: #000; width: 1123px; height: 794px; padding: 40px; box-sizing: border-box; font-family: 'Outfit', sans-serif; position: relative; }
