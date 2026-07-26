@@ -87,6 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    document.querySelectorAll('.nav-item-proxy').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = item.getAttribute('data-target');
+            document.querySelector(`.nav-menu .nav-item[data-target="${target}"]`)?.click();
+        });
+    });
+
     // --- Core Logic Variables ---
     const analyzeBtn = document.getElementById('btn-analyze');
     const analyzeUploadBtn = document.getElementById('btn-analyze-upload');
@@ -424,43 +432,68 @@ document.addEventListener('DOMContentLoaded', () => {
     function loadHistory() {
         let history = JSON.parse(localStorage.getItem('moodHistory') || '[]');
         const historyList = document.getElementById('history-list');
-        if(!historyList) return;
+        const recentList = document.getElementById('recent-analysis-list');
         
-        historyList.innerHTML = '';
+        if (historyList) historyList.innerHTML = '';
+        if (recentList) recentList.innerHTML = '';
+        
         if (history.length === 0) {
-            historyList.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 2rem 0;">No system logs available.</p>';
+            if (historyList) historyList.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 2rem 0;">No system logs available.</p>';
+            if (recentList) recentList.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 1rem 0;">No recent analysis available.</p>';
             updateKPIs(history);
             return;
         }
 
-        // Render History Timeline (Last 10)
-        history.slice(-10).reverse().forEach(item => {
-            const el = document.createElement('div');
-            el.className = 'timeline-item';
-            el.innerHTML = `
-                <img src="${item.thumb}" class="timeline-thumb" alt="thumb">
-                <div class="timeline-content">
-                    <strong style="font-size: 1.1rem; color: var(--text-primary);">${item.emotion}</strong> <span style="color: var(--accent); font-weight: bold; margin-left: 10px;">${item.confidence}%</span>
-                    <div style="font-size: 0.8rem; color: var(--text-secondary);"><i class="fa-regular fa-clock"></i> ${new Date(item.timestamp).toLocaleString()}${item.latency ? ' | Latency: ' + item.latency + 'ms' : ''}</div>
-                </div>
-                <i class="fa-solid fa-trash timeline-action" data-id="${item.id}"></i>
-            `;
-            historyList.appendChild(el);
-        });
+        const reversedHistory = [...history].reverse();
+
+        // Render Full History Timeline (Last 50)
+        if (historyList) {
+            reversedHistory.slice(0, 50).forEach(item => {
+                historyList.appendChild(createTimelineElement(item));
+            });
+        }
+
+        // Render Recent Analysis (Last 5)
+        if (recentList) {
+            reversedHistory.slice(0, 5).forEach(item => {
+                recentList.appendChild(createTimelineElement(item));
+            });
+        }
 
         // Add delete listeners
         document.querySelectorAll('.timeline-action').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            // Remove previous listeners to prevent duplicates
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            
+            newBtn.addEventListener('click', (e) => {
                 const id = e.target.getAttribute('data-id');
                 let h = JSON.parse(localStorage.getItem('moodHistory') || '[]');
                 h = h.filter(i => i.id != id);
                 localStorage.setItem('moodHistory', JSON.stringify(h));
-                loadHistory();
+                loadHistory(); // Reload both lists
             });
         });
 
         updateKPIs(history);
         renderCharts(history);
+    }
+
+    function createTimelineElement(item) {
+        const emojiMap = { 'happy': '😊', 'sad': '😢', 'angry': '😠', 'fear': '😨', 'neutral': '😐', 'surprise': '😲', 'disgust': '🤢' };
+        const emoji = emojiMap[(item.emotion || '').toLowerCase()] || '😐';
+        
+        const el = document.createElement('div');
+        el.className = 'timeline-item';
+        el.innerHTML = `
+            <img src="${item.thumb}" class="timeline-thumb" alt="thumb">
+            <div class="timeline-content">
+                <strong style="font-size: 1.1rem; color: var(--text-primary);">${emoji} ${item.emotion}</strong> <span style="color: var(--accent); font-weight: bold; margin-left: 10px;">${item.confidence}%</span>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);"><i class="fa-regular fa-clock"></i> ${new Date(item.timestamp).toLocaleString()}${item.latency ? ' | Latency: ' + item.latency + 'ms' : ''}</div>
+            </div>
+            <i class="fa-solid fa-trash timeline-action" data-id="${item.id}"></i>
+        `;
+        return el;
     }
 
     document.getElementById('btn-clear-history')?.addEventListener('click', () => {
