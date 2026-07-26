@@ -4,7 +4,7 @@
 <div id="pdf-report-content">
     
     <!-- KPI Row -->
-    <div class="grid-12">
+    <div class="grid-12" id="section-dashboard">
         <div class="col-12" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
             <div class="stat-card glass-effect">
                 <div class="stat-info">
@@ -44,7 +44,7 @@
         </div>
     </div>
 
-    <div class="grid-12">
+    <div class="grid-12" id="section-camera">
         <!-- Live Camera Panel -->
         <div class="col-8">
             <div class="card glass-effect">
@@ -106,7 +106,7 @@
         </div>
     </div>
 
-    <div class="grid-12">
+    <div class="grid-12" id="section-upload">
         <!-- Upload Section -->
         <div class="col-4">
             <div class="card glass-effect">
@@ -116,9 +116,10 @@
                     <p id="upload-text" style="font-weight: 500;">Drag & Drop Image</p>
                     <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">or click to browse local files</p>
                     <img id="image-preview" src="" alt="Preview" style="display: none; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; position: absolute; z-index: 5;">
+                    <canvas id="upload-bounding-box-canvas" style="display: none; position: absolute; top: 0; left: 0; pointer-events: none; z-index: 10;"></canvas>
                 </div>
                 <input type="file" id="file-upload" accept="image/*" style="display: none;">
-                <button class="btn btn-outline" id="btn-upload-image" style="display: none; margin-top: 1rem; width: 100%;">Browse Files</button>
+                <button class="btn btn-accent" id="btn-analyze-upload" style="display: none; margin-top: 1rem; width: 100%;"><i class="fa-solid fa-bolt"></i> Analyze Uploaded Image</button>
             </div>
         </div>
 
@@ -160,7 +161,7 @@
     </div>
 
     <!-- Analytics Section -->
-    <div class="grid-12">
+    <div class="grid-12" id="section-analytics">
         <div class="col-6">
             <div class="card glass-effect">
                 <div class="card-header"><i class="fa-solid fa-chart-pie"></i> Emotion Distribution</div>
@@ -188,7 +189,7 @@
     </div>
 
     <!-- Recent History Section -->
-    <div class="grid-12">
+    <div class="grid-12" id="section-history">
         <div class="col-12">
             <div class="card glass-effect">
                 <div class="card-header">

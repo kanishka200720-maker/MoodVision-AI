@@ -38,18 +38,32 @@ document.addEventListener('DOMContentLoaded', () => {
             landingPage.classList.remove('active');
             setTimeout(() => {
                 landingPage.style.display = 'none';
+                dashboardApp.classList.add('active');
             }, 500);
         });
     }
 
-    // Sidebar Navigation Highlighting (Aesthetic only since it's 1 page)
+    const sectionMap = {
+        'view-dashboard': 'section-dashboard',
+        'view-camera': 'section-camera',
+        'view-upload': 'section-upload',
+        'view-analytics': 'section-analytics',
+        'view-history': 'section-history'
+    };
+
+    // Sidebar Navigation
     const navItems = document.querySelectorAll('.nav-menu .nav-item[data-target]');
     navItems.forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
             navItems.forEach(nav => nav.classList.remove('active'));
             item.classList.add('active');
-            // If mobile, close sidebar
+            
+            const targetId = sectionMap[item.getAttribute('data-target')];
+            if (targetId) {
+                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+            }
+
             document.querySelector('.sidebar').classList.remove('open');
         });
     });
@@ -59,8 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- Core Logic Variables ---
-    const uploadBtn = document.getElementById('btn-upload-image');
     const analyzeBtn = document.getElementById('btn-analyze');
+    const analyzeUploadBtn = document.getElementById('btn-analyze-upload');
     const fileInput = document.getElementById('file-upload');
     const imgPreview = document.getElementById('image-preview');
     const uploadText = document.getElementById('upload-text');
@@ -140,8 +154,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 uploadText.style.display = 'none';
                 uploadPlaceholder.querySelector('i').style.display = 'none';
                 
-                const boundingBoxCanvas = document.getElementById('bounding-box-canvas');
-                if (boundingBoxCanvas) boundingBoxCanvas.style.display = 'none';
+                if (analyzeUploadBtn) {
+                    analyzeUploadBtn.style.display = 'block';
+                }
+                
+                const uploadBoundingBoxCanvas = document.getElementById('upload-bounding-box-canvas');
+                if (uploadBoundingBoxCanvas) uploadBoundingBoxCanvas.style.display = 'none';
             };
             img.src = e.target.result;
         };
@@ -151,26 +169,35 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Analyze Logic ---
     analyzeBtn?.addEventListener('click', async () => {
         const video = document.getElementById('camera-stream');
-        let imageToSend = null;
-
-        if (video && video.style.display !== 'none' && video.srcObject) {
-            hiddenCanvas.width = video.videoWidth;
-            hiddenCanvas.height = video.videoHeight;
-            const ctx = hiddenCanvas.getContext('2d');
-            ctx.drawImage(video, 0, 0, hiddenCanvas.width, hiddenCanvas.height);
-            imageToSend = hiddenCanvas.toDataURL('image/jpeg', 0.8);
-        } else if (currentImageBase64) {
-            imageToSend = currentImageBase64;
-        } else {
-            showToast('Please start the camera or upload an image first.', 'error');
+        if (!video || video.style.display === 'none' || !video.srcObject) {
+            showToast('Please start the camera first.', 'error');
             return;
         }
 
+        hiddenCanvas.width = video.videoWidth;
+        hiddenCanvas.height = video.videoHeight;
+        const ctx = hiddenCanvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, hiddenCanvas.width, hiddenCanvas.height);
+        const imageToSend = hiddenCanvas.toDataURL('image/jpeg', 0.8);
+        
+        await performAnalysis(imageToSend, true, analyzeBtn, video);
+    });
+
+    analyzeUploadBtn?.addEventListener('click', async () => {
+        if (!currentImageBase64) {
+            showToast('Please upload an image first.', 'error');
+            return;
+        }
+        await performAnalysis(currentImageBase64, false, analyzeUploadBtn, imgPreview);
+    });
+
+    async function performAnalysis(imageToSend, isVideo, buttonEl, sourceElement) {
         document.getElementById('analysis-idle').style.display = 'none';
         document.getElementById('analysis-result').style.display = 'none';
         
-        analyzeBtn.disabled = true;
-        analyzeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+        const originalText = buttonEl.innerHTML;
+        buttonEl.disabled = true;
+        buttonEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
         
         const startTime = performance.now();
 
@@ -190,12 +217,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!data.face_detected) {
                 showToast('No face detected in the image.', 'error');
-                resetAnalyzeBtn();
+                buttonEl.disabled = false;
+                buttonEl.innerHTML = originalText;
                 return;
             }
 
             displayResults(data, latency);
-            drawBoundingBox(data.box, video && video.style.display !== 'none' ? video : imgPreview);
+            drawBoundingBox(data.box, sourceElement, isVideo ? 'bounding-box-canvas' : 'upload-bounding-box-canvas');
+            
+            // Fire async save to history
             saveToHistory(data, latency, imageToSend);
             showToast('Analysis complete!', 'success');
 
@@ -203,13 +233,9 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error(error);
             showToast(error.message, 'error');
         } finally {
-            resetAnalyzeBtn();
+            buttonEl.disabled = false;
+            buttonEl.innerHTML = originalText;
         }
-    });
-
-    function resetAnalyzeBtn() {
-        analyzeBtn.disabled = false;
-        analyzeBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Run Analysis';
     }
 
     // --- UI Update Functions ---
@@ -268,13 +294,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function drawBoundingBox(box, sourceElement) {
-        const canvas = document.getElementById('bounding-box-canvas');
+    function drawBoundingBox(box, sourceElement, canvasId) {
+        const canvas = document.getElementById(canvasId);
         if (!canvas || !sourceElement) return;
 
         canvas.style.display = 'block';
-        canvas.width = sourceElement.clientWidth;
-        canvas.height = sourceElement.clientHeight;
+        canvas.width = sourceElement.parentElement.clientWidth;
+        canvas.height = sourceElement.parentElement.clientHeight;
 
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
