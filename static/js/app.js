@@ -1,4 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // --- Page Loader ---
+    const pageLoader = document.getElementById('page-loader');
+    if (pageLoader) {
+        setTimeout(() => {
+            pageLoader.style.opacity = '0';
+            setTimeout(() => pageLoader.remove(), 500);
+        }, 500); // Small delay to let fonts and assets settle
+    }
+
     const uploadBtn = document.getElementById('btn-upload-image');
     const analyzeBtn = document.getElementById('btn-analyze');
     const fileInput = document.getElementById('file-upload');
@@ -67,28 +76,70 @@ document.addEventListener('DOMContentLoaded', () => {
         
         let history = JSON.parse(localStorage.getItem('moodHistory') || '[]');
         historyList.innerHTML = '';
-        
         if (history.length === 0) {
-            historyList.innerHTML = '<p style="color: var(--text-secondary);">No history yet.</p>';
-            renderChart([]);
+            historyList.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 2rem 0;">No history recorded yet.</p>';
+            updateKPIs(history);
             return;
         }
 
-        history.slice().reverse().forEach(item => {
+        // Limit to last 5 detections for recent history
+        history.slice(-5).reverse().forEach(item => {
             const el = document.createElement('div');
-            el.style.padding = '10px';
-            el.style.background = 'var(--glass-bg)';
-            el.style.borderRadius = '8px';
-            el.innerHTML = `<strong>${item.emotion}</strong> (${item.confidence}%) - <span style="font-size:0.8rem; color:var(--text-secondary);">${new Date(item.timestamp).toLocaleString()}</span>`;
+            el.style.padding = '10px 15px';
+            el.style.background = 'rgba(0,0,0,0.2)';
+            el.style.border = '1px solid var(--glass-border)';
+            el.style.borderRadius = '10px';
+            el.style.display = 'flex';
+            el.style.justifyContent = 'space-between';
+            el.style.alignItems = 'center';
+            
+            el.innerHTML = `
+                <div>
+                    <strong style="color: var(--text-primary); font-size: 1.05rem;">${item.emotion}</strong>
+                    <div style="font-size:0.75rem; color:var(--text-secondary);"><i class="fa-regular fa-clock"></i> ${new Date(item.timestamp).toLocaleString()}</div>
+                </div>
+                <div style="color: var(--accent); font-weight: bold;">${item.confidence}%</div>
+            `;
             historyList.appendChild(el);
         });
 
+        updateKPIs(history);
         renderChart(history);
+    }
+
+    function updateKPIs(history) {
+        document.getElementById('kpi-total').textContent = history.length;
+        if (history.length === 0) {
+            document.getElementById('kpi-today').textContent = '0';
+            document.getElementById('kpi-current').textContent = '--';
+            document.getElementById('kpi-avg').textContent = '0%';
+            return;
+        }
+        
+        let todayCount = 0;
+        let totalConf = 0;
+        const todayStr = new Date().toLocaleDateString();
+        
+        history.forEach(item => {
+            const conf = parseFloat(item.confidence);
+            totalConf += conf;
+            if (new Date(item.timestamp).toLocaleDateString() === todayStr) {
+                todayCount++;
+            }
+        });
+        
+        const current = history[history.length - 1];
+        const avg = (totalConf / history.length).toFixed(1);
+        
+        document.getElementById('kpi-today').textContent = todayCount;
+        document.getElementById('kpi-current').textContent = current.emotion;
+        document.getElementById('kpi-avg').textContent = avg + '%';
     }
 
     function renderChart(history) {
         const ctx = document.getElementById('emotion-chart');
-        if (!ctx) return;
+        const barCtx = document.getElementById('emotion-line-chart');
+        if (!ctx || !barCtx) return;
         
         const counts = {};
         history.forEach(item => {
@@ -105,13 +156,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }]
         };
 
-        const theme = document.body.getAttribute('data-theme');
-        const textColor = theme === 'dark' ? '#f8fafc' : '#102a43';
-
         if (chartInstance) {
             chartInstance.destroy();
         }
+        if (barChartInstance) {
+            barChartInstance.destroy();
+        }
 
+        const isLight = document.body.getAttribute('data-theme') === 'light';
+        const textColor = isLight ? '#475569' : '#94a3b8';
+        const gridColor = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+
+        // Doughnut Chart for Distribution
         chartInstance = new Chart(ctx, {
             type: 'doughnut',
             data: data,
@@ -119,31 +175,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { labels: { color: textColor } }
+                    legend: {
+                        position: 'right',
+                        labels: { color: textColor }
+                    }
                 }
             }
         });
 
-        // Bar Chart
-        const barCtx = document.getElementById('emotion-bar-chart');
-        if (!barCtx) return;
-
-        if (barChartInstance) {
-            barChartInstance.destroy();
-        }
+        // Line Chart for Trend
+        const trendLabels = history.slice(-10).map((_, i) => 'T-' + (9 - i));
+        const trendData = history.slice(-10).map(item => parseFloat(item.confidence));
 
         barChartInstance = new Chart(barCtx, {
-            type: 'bar',
-            data: data,
+            type: 'line',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Confidence Trend (%)',
+                    data: trendData,
+                    borderColor: '#38bdf8',
+                    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#8b5cf6'
+                }]
+            },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: gridColor },
+                        ticks: { color: textColor }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textColor }
+                    }
+                },
                 plugins: {
                     legend: { display: false }
-                },
-                scales: {
-                    y: { ticks: { color: textColor, stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.1)' } },
-                    x: { ticks: { color: textColor }, grid: { display: false } }
                 }
             }
         });
@@ -368,17 +443,37 @@ document.addEventListener('DOMContentLoaded', () => {
     // ----- Modals & Shortcuts -----
     const aboutModal = document.getElementById('about-modal');
     const settingsModal = document.getElementById('settings-modal');
+    const fab = document.getElementById('fab-action');
     
-    document.getElementById('btn-about')?.addEventListener('click', () => aboutModal.style.display = 'flex');
-    document.getElementById('btn-settings')?.addEventListener('click', () => settingsModal.style.display = 'flex');
+    if (fab) {
+        fab.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+    
+    document.getElementById('btn-about')?.addEventListener('click', () => {
+        aboutModal.style.display = 'flex';
+        setTimeout(() => aboutModal.classList.add('show'), 10);
+    });
+    document.getElementById('btn-settings')?.addEventListener('click', () => {
+        settingsModal.style.display = 'flex';
+        setTimeout(() => settingsModal.classList.add('show'), 10);
+    });
 
     document.querySelectorAll('.close-modal').forEach(btn => {
-        btn.addEventListener('click', (e) => e.target.closest('.modal').style.display = 'none');
+        btn.addEventListener('click', (e) => {
+            const modal = e.target.closest('.modal');
+            modal.classList.remove('show');
+            setTimeout(() => modal.style.display = 'none', 300);
+        });
     });
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            document.querySelectorAll('.modal.show').forEach(m => {
+                m.classList.remove('show');
+                setTimeout(() => m.style.display = 'none', 300);
+            });
         }
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         

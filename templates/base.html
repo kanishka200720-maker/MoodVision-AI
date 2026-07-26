@@ -3,38 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoodVision AI</title>
+    <title>MoodVision AI – Premium SaaS Emotion Detection</title>
     <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Main Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body data-theme="dark">
+
+    <!-- Global Page Loader -->
+    <div id="page-loader">
+        <div class="loader-spinner"></div>
+        <h2 style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Initializing MoodVision AI...</h2>
+    </div>
+
     <div class="app-container">
         <!-- Sidebar -->
         <aside class="sidebar glass-effect">
             <div class="logo-container">
-                <div class="logo-icon"></div>
-                <h2 class="logo-text">MoodVision</h2>
+                <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <div class="logo-text">MoodVision</div>
             </div>
             <nav class="nav-menu">
-                <a href="#" class="nav-item active">Dashboard</a>
-                <a href="#" class="nav-item">History</a>
-                <a href="#" class="nav-item">Settings</a>
+                <a href="#" class="nav-item active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#" class="nav-item"><i class="fa-solid fa-video"></i> Live Camera</a>
+                <a href="#" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</a>
+                <a href="#" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+                <a href="#" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+                <a href="#" class="nav-item" id="btn-settings"><i class="fa-solid fa-gear"></i> Settings</a>
             </nav>
-            <div class="sidebar-footer">
-                <p>&copy; 2026 MoodVision AI</p>
+            
+            <div class="sidebar-footer" style="margin-top: auto; padding: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.8rem;">
+                <p>MoodVision v2.0</p>
+                <p>&copy; 2026</p>
             </div>
         </aside>
 
         <!-- Main Content -->
         <main class="main-content">
             {% block content %}{% endblock %}
+            
+            <!-- Professional Footer -->
+            <footer class="footer">
+                <p>Powered by FER+ ONNX Model &amp; Flask. Designed for Major Project.</p>
+            </footer>
         </main>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fab" id="fab-action" title="Quick Actions">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
     </div>
 
     <!-- Toast Container -->

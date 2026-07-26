@@ -24,6 +24,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 startBtn.style.display = 'none';
                 stopBtn.style.display = 'block';
                 
+                // Update status indicator
+                const statusInd = document.getElementById('camera-status');
+                if(statusInd) {
+                    statusInd.innerHTML = '<div style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></div> Active';
+                    statusInd.style.color = '#10b981';
+                    statusInd.style.background = 'rgba(16, 185, 129, 0.2)';
+                }
+                
                 // Also hide bounding box on fresh start
                 const boundingBoxCanvas = document.getElementById('bounding-box-canvas');
                 if (boundingBoxCanvas) boundingBoxCanvas.style.display = 'none';
@@ -57,6 +65,14 @@ document.addEventListener('DOMContentLoaded', () => {
             // 5. Clear the webcam preview placeholder
             video.style.display = 'none';
             placeholderText.style.display = 'block';
+            
+            // Update status indicator
+            const statusInd = document.getElementById('camera-status');
+            if(statusInd) {
+                statusInd.innerHTML = '<div style="width: 8px; height: 8px; background: #ef4444; border-radius: 50%;"></div> Inactive';
+                statusInd.style.color = '#ef4444';
+                statusInd.style.background = 'rgba(239, 68, 68, 0.2)';
+            }
             
             // Cleanup UI
             const boundingBoxCanvas = document.getElementById('bounding-box-canvas');
