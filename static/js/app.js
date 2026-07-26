@@ -594,11 +594,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     
+    // Theme Mode
+    const savedTheme = localStorage.getItem('moodThemeMode') || 'dark';
+    document.body.setAttribute('data-theme', savedTheme);
+    const themeModeSelect = document.getElementById('theme-mode-select');
+    if (themeModeSelect) {
+        themeModeSelect.value = savedTheme;
+        themeModeSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            document.body.setAttribute('data-theme', val);
+            localStorage.setItem('moodThemeMode', val);
+            renderCharts(JSON.parse(localStorage.getItem('moodHistory') || '[]'));
+        });
+    }
+
+    // Top Navbar Theme Toggle (syncs with settings)
     document.getElementById('theme-toggle')?.addEventListener('click', () => {
         const isDark = document.body.getAttribute('data-theme') === 'dark';
-        document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        const newMode = isDark ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', newMode);
+        localStorage.setItem('moodThemeMode', newMode);
+        if (themeModeSelect) themeModeSelect.value = newMode;
         renderCharts(JSON.parse(localStorage.getItem('moodHistory') || '[]'));
     });
+
+    // Theme Color Variant
+    const savedColor = localStorage.getItem('moodThemeColor') || 'indigo';
+    document.body.setAttribute('data-color', savedColor);
+    const themeColorSelect = document.getElementById('theme-color-select');
+    if (themeColorSelect) {
+        themeColorSelect.value = savedColor;
+        themeColorSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            document.body.setAttribute('data-color', val);
+            localStorage.setItem('moodThemeColor', val);
+            // Optional: re-render charts if they use CSS variables, but Chart.js uses hardcoded hex colors mostly in renderCharts,
+            // so we don't strictly need to reload the charts for accent colors unless they explicitly use the CSS var.
+        });
+    }
 
     document.getElementById('btn-reset-data')?.addEventListener('click', () => {
         if(confirm("WARNING: This will wipe all application data!")) {

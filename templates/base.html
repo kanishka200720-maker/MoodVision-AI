@@ -113,6 +113,29 @@
                 </select>
             </div>
 
+            <div class="toggle-row">
+                <div>
+                    <strong>Theme Mode</strong>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Dark or Light interface</p>
+                </div>
+                <select id="theme-mode-select" style="background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: 8px; padding: 5px;">
+                    <option value="dark">Dark Mode</option>
+                    <option value="light">Light Mode</option>
+                </select>
+            </div>
+
+            <div class="toggle-row">
+                <div>
+                    <strong>Accent Color</strong>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Choose your brand color</p>
+                </div>
+                <select id="theme-color-select" style="background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: 8px; padding: 5px;">
+                    <option value="indigo">Indigo & Purple</option>
+                    <option value="emerald">Emerald & Teal</option>
+                    <option value="rose">Rose & Orange</option>
+                </select>
+            </div>
+
             <div style="margin-top: 2rem; display: flex; gap: 1rem;">
                 <button class="btn btn-outline" id="btn-export-data" style="flex: 1;"><i class="fa-solid fa-download"></i> Export Data</button>
                 <button class="btn btn-danger" id="btn-reset-data" style="flex: 1;"><i class="fa-solid fa-triangle-exclamation"></i> Reset System</button>

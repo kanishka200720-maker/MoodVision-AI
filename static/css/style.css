@@ -31,6 +31,28 @@
     --glow-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
 }
 
+/* Color Variants */
+[data-color="emerald"] {
+    --primary-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --accent: #10b981;
+    --glow-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+[data-theme="light"][data-color="emerald"] {
+    --primary-gradient: linear-gradient(135deg, #047857 0%, #059669 100%);
+    --accent: #059669;
+    --glow-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+}
+[data-color="rose"] {
+    --primary-gradient: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+    --accent: #f43f5e;
+    --glow-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
+}
+[data-theme="light"][data-color="rose"] {
+    --primary-gradient: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+    --accent: #e11d48;
+    --glow-shadow: 0 0 20px rgba(244, 63, 94, 0.1);
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
