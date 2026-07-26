@@ -608,7 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- Settings & Reports ---
+    // --- Settings, About & Reports ---
     const settingsModal = document.getElementById('settings-modal');
     document.getElementById('nav-settings')?.addEventListener('click', () => {
         settingsModal.style.display = 'flex';
@@ -617,6 +617,16 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('close-settings')?.addEventListener('click', () => {
         settingsModal.classList.remove('active');
         setTimeout(() => settingsModal.style.display = 'none', 300);
+    });
+
+    const aboutModal = document.getElementById('about-modal');
+    document.getElementById('nav-about')?.addEventListener('click', () => {
+        aboutModal.style.display = 'flex';
+        setTimeout(() => aboutModal.classList.add('active'), 10);
+    });
+    document.getElementById('close-about')?.addEventListener('click', () => {
+        aboutModal.classList.remove('active');
+        setTimeout(() => aboutModal.style.display = 'none', 300);
     });
 
     document.getElementById('toggle-animations')?.addEventListener('change', (e) => {

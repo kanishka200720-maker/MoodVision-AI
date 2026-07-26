@@ -143,6 +143,36 @@
         </div>
     </div>
 
+    <!-- About Modal -->
+    <div id="about-modal" class="modal-overlay">
+        <div class="modal-box">
+            <i class="fa-solid fa-xmark modal-close" id="close-about"></i>
+            <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-brain" style="color: var(--accent);"></i> About MoodVision AI
+            </h2>
+            <div style="font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary);">
+                <p style="margin-bottom: 1rem;">
+                    <strong>MoodVision AI</strong> is a premium, real-time emotion detection and wellness platform developed as a Final Year Engineering Project.
+                </p>
+                <p style="margin-bottom: 1rem;">
+                    It utilizes advanced Computer Vision and Neural Networks to capture micro-expressions, rapidly analyze them through a highly optimized DeepFace inference pipeline, and provide actionable wellness feedback.
+                </p>
+                <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; border: 1px solid var(--glass-border); margin-bottom: 1.5rem;">
+                    <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;"><i class="fa-solid fa-microchip"></i> Technology Stack</h4>
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li><i class="fa-brands fa-python" style="width: 20px;"></i> Python 3 & Flask (Backend)</li>
+                        <li><i class="fa-solid fa-eye" style="width: 20px;"></i> OpenCV & MediaPipe (Vision)</li>
+                        <li><i class="fa-solid fa-network-wired" style="width: 20px;"></i> DeepFace (TensorFlow/ONNX AI)</li>
+                        <li><i class="fa-brands fa-js" style="width: 20px;"></i> Vanilla JS & CSS3 (True SPA Frontend)</li>
+                    </ul>
+                </div>
+                <p style="text-align: center; font-size: 0.8rem;">
+                    Version 2.0.0 &copy; 2026 MoodVision AI
+                </p>
+            </div>
+        </div>
+    </div>
+
     <!-- Hidden A4 PDF Report Template -->
     <div id="pdf-export-container">
         <h1 id="pdf-title">MoodVision AI - Analysis Report</h1>
