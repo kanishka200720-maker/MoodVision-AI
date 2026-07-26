@@ -3,64 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoodVision AI – Premium SaaS Emotion Detection</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>MoodVision AI – Premium SaaS Platform</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Main Stylesheet -->
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <!-- Chart.js -->
+    <!-- CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body data-theme="dark">
 
-    <!-- Global Page Loader -->
-    <div id="page-loader">
-        <div class="loader-spinner"></div>
-        <h2 style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Initializing MoodVision AI...</h2>
+    <!-- Global Loading Screen -->
+    <div id="global-loader">
+        <div class="ai-scanner"></div>
+        <h3 style="margin-top: 2rem; color: var(--accent); font-weight: 500; letter-spacing: 2px;">INITIALIZING CORE</h3>
     </div>
 
-    <div class="app-container">
+    <!-- SPA VIEW: Landing Page -->
+    <section id="landing-page" class="spa-view active">
+        <div id="particles-js"></div>
+        <div class="landing-content">
+            <div class="landing-logo"><i class="fa-solid fa-brain"></i></div>
+            <h1 class="landing-title">MoodVision AI</h1>
+            <p class="landing-subtitle">Smart Emotion Detection & Wellness Assistant powered by Computer Vision</p>
+            <div class="landing-actions">
+                <button class="btn btn-primary" id="btn-enter-app" style="font-size: 1.25rem; padding: 1rem 2.5rem;"><i class="fa-solid fa-rocket"></i> Start Detecting</button>
+                <button class="btn btn-outline" id="btn-learn-more" style="font-size: 1.25rem; padding: 1rem 2.5rem;"><i class="fa-solid fa-circle-info"></i> Learn More</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SPA VIEW: Dashboard App -->
+    <section id="dashboard-app" class="spa-view app-container">
         <!-- Sidebar -->
         <aside class="sidebar glass-effect">
             <div class="logo-container">
                 <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
-                <div class="logo-text">MoodVision</div>
+                <div class="logo-text">MoodVision AI</div>
             </div>
             <nav class="nav-menu">
-                <a href="#" class="nav-item active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-                <a href="#" class="nav-item"><i class="fa-solid fa-video"></i> Live Camera</a>
-                <a href="#" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</a>
-                <a href="#" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
-                <a href="#" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
-                <a href="#" class="nav-item" id="btn-settings"><i class="fa-solid fa-gear"></i> Settings</a>
+                <a class="nav-item active" data-target="view-dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a class="nav-item" data-target="view-camera"><i class="fa-solid fa-video"></i> Live Camera</a>
+                <a class="nav-item" data-target="view-upload"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</a>
+                <a class="nav-item" data-target="view-analytics"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+                <a class="nav-item" data-target="view-history"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+                <a class="nav-item" data-target="view-reports"><i class="fa-solid fa-file-pdf"></i> Reports</a>
+                <hr style="border-color: var(--glass-border); margin: 1rem 0;">
+                <a class="nav-item" id="nav-settings"><i class="fa-solid fa-gear"></i> Settings</a>
+                <a class="nav-item" id="nav-about"><i class="fa-solid fa-circle-info"></i> About</a>
             </nav>
-            
-            <div class="sidebar-footer" style="margin-top: auto; padding: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.8rem;">
-                <p>MoodVision v2.0</p>
-                <p>&copy; 2026</p>
-            </div>
         </aside>
 
-        <!-- Main Content -->
+        <!-- Main Content Wrapper -->
         <main class="main-content">
-            {% block content %}{% endblock %}
-            
-            <!-- Professional Footer -->
-            <footer class="footer">
-                <p>Powered by FER+ ONNX Model &amp; Flask. Designed for Major Project.</p>
-            </footer>
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <button id="mobile-menu-btn" class="icon-btn" style="display: none;"><i class="fa-solid fa-bars"></i></button>
+                <div class="top-search">
+                    <i class="fa-solid fa-magnifying-glass" style="color: var(--text-secondary);"></i>
+                    <input type="text" placeholder="Search analytics or history...">
+                </div>
+                <div class="top-actions">
+                    <button class="icon-btn" id="theme-toggle" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+                    <button class="icon-btn" title="Notifications"><i class="fa-regular fa-bell"></i></button>
+                    <div class="profile-avatar" title="Profile Settings"></div>
+                </div>
+            </header>
+
+            <!-- Render specific child templates -->
+            <div id="content-container">
+                {% block content %}{% endblock %}
+            </div>
         </main>
-    </div>
+    </section>
 
-    <!-- Floating Action Button -->
-    <div class="fab" id="fab-action" title="Quick Actions">
-        <i class="fa-solid fa-wand-magic-sparkles"></i>
-    </div>
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-box">
+            <i class="fa-solid fa-xmark modal-close" id="close-settings"></i>
+            <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-gear"></i> System Settings</h2>
+            
+            <div class="toggle-row">
+                <div>
+                    <strong>Animations</strong>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Enable smooth transitions and particles</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggle-animations" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
 
-    <!-- Toast Container -->
-    <div id="toast-container"></div>
+            <div class="toggle-row">
+                <div>
+                    <strong>Language</strong>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Interface translation</p>
+                </div>
+                <select id="lang-select" style="background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: 8px; padding: 5px;">
+                    <option value="en">English (US)</option>
+                </select>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="btn btn-outline" id="btn-export-data" style="flex: 1;"><i class="fa-solid fa-download"></i> Export Data</button>
+                <button class="btn btn-danger" id="btn-reset-data" style="flex: 1;"><i class="fa-solid fa-triangle-exclamation"></i> Reset System</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Scripts -->
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>

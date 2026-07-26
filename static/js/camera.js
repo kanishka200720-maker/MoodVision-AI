@@ -3,19 +3,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const stopBtn = document.getElementById('btn-stop-camera');
     const video = document.getElementById('camera-stream');
     const placeholderText = document.getElementById('webcam-text');
+    const statusInd = document.getElementById('camera-status');
+    const scanLine = document.getElementById('scanning-line');
     let stream = null;
 
     if (startBtn && stopBtn && video) {
         startBtn.addEventListener('click', async (e) => {
             e.preventDefault();
             try {
-                // Ensure any previous tracks are fully stopped before requesting a new one
-                if (stream) {
-                    stream.getTracks().forEach(track => track.stop());
-                }
-                if (video.srcObject) {
-                    video.srcObject.getTracks().forEach(track => track.stop());
-                }
+                if (stream) stream.getTracks().forEach(track => track.stop());
+                if (video.srcObject) video.srcObject.getTracks().forEach(track => track.stop());
 
                 stream = await navigator.mediaDevices.getUserMedia({ video: true });
                 video.srcObject = stream;
@@ -24,57 +21,57 @@ document.addEventListener('DOMContentLoaded', () => {
                 startBtn.style.display = 'none';
                 stopBtn.style.display = 'block';
                 
-                // Update status indicator
-                const statusInd = document.getElementById('camera-status');
+                if (scanLine) scanLine.style.display = 'block';
+                
                 if(statusInd) {
                     statusInd.innerHTML = '<div style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></div> Active';
                     statusInd.style.color = '#10b981';
                     statusInd.style.background = 'rgba(16, 185, 129, 0.2)';
                 }
                 
-                // Also hide bounding box on fresh start
                 const boundingBoxCanvas = document.getElementById('bounding-box-canvas');
                 if (boundingBoxCanvas) boundingBoxCanvas.style.display = 'none';
+                
+                // Expose stream globally for thumbnail capture in app.js
+                window.currentVideoStream = video;
             } catch (err) {
-                console.error("Error accessing the camera: ", err);
-                alert("Could not access the camera. Please make sure you have granted permission.");
+                console.error("Camera error: ", err);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Camera Access Denied',
+                        text: 'Please check your permissions and try again.',
+                        icon: 'error',
+                        background: 'var(--bg-gradient)',
+                        color: 'var(--text-primary)'
+                    });
+                } else {
+                    alert("Camera access denied.");
+                }
             }
         });
 
         stopBtn.addEventListener('click', (e) => {
             e.preventDefault();
+            if (stream) stream.getTracks().forEach(track => track.stop());
+            if (video.srcObject) video.srcObject.getTracks().forEach(track => track.stop());
             
-            // 1. Stop every MediaStreamTrack using getTracks()
-            if (stream) {
-                stream.getTracks().forEach(track => track.stop());
-            }
-            if (video.srcObject) {
-                video.srcObject.getTracks().forEach(track => track.stop());
-            }
-            
-            // 2. Set video.srcObject = null
             video.srcObject = null;
-            
-            // 3. Reset the stream variable
             stream = null;
+            window.currentVideoStream = null;
             
-            // 4. Change the button back to "Start Camera"
             stopBtn.style.display = 'none';
             startBtn.style.display = 'block';
-            
-            // 5. Clear the webcam preview placeholder
             video.style.display = 'none';
             placeholderText.style.display = 'block';
             
-            // Update status indicator
-            const statusInd = document.getElementById('camera-status');
+            if (scanLine) scanLine.style.display = 'none';
+            
             if(statusInd) {
                 statusInd.innerHTML = '<div style="width: 8px; height: 8px; background: #ef4444; border-radius: 50%;"></div> Inactive';
                 statusInd.style.color = '#ef4444';
                 statusInd.style.background = 'rgba(239, 68, 68, 0.2)';
             }
             
-            // Cleanup UI
             const boundingBoxCanvas = document.getElementById('bounding-box-canvas');
             if (boundingBoxCanvas) boundingBoxCanvas.style.display = 'none';
         });

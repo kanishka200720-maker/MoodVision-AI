@@ -1,207 +1,209 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<!-- Top Header Nav -->
-<header class="header glass-effect">
-    <div class="logo-container" style="margin: 0; padding: 0;">
-        <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
-        <div class="logo-text">MoodVision AI</div>
-    </div>
+<div id="pdf-report-content">
     
-    <div style="display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.5rem 1rem; width: 300px;">
-        <i class="fa-solid fa-magnifying-glass" style="color: var(--text-secondary); margin-right: 10px;"></i>
-        <input type="text" placeholder="Search analytics..." style="background: transparent; border: none; color: var(--text-primary); outline: none; width: 100%;">
+    <!-- KPI Row -->
+    <div class="grid-12">
+        <div class="col-12" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div class="stat-card glass-effect">
+                <div class="stat-info">
+                    <h4>Total Analyses</h4>
+                    <p id="kpi-total">0</p>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-database"></i></div>
+            </div>
+            <div class="stat-card glass-effect">
+                <div class="stat-info">
+                    <h4>Current Emotion</h4>
+                    <p id="kpi-current">--</p>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-face-smile"></i></div>
+            </div>
+            <div class="stat-card glass-effect">
+                <div class="stat-info">
+                    <h4>Avg Confidence</h4>
+                    <p id="kpi-avg">0%</p>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-chart-pie"></i></div>
+            </div>
+            <div class="stat-card glass-effect">
+                <div class="stat-info">
+                    <h4>Today's Sessions</h4>
+                    <p id="kpi-today">0</p>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+            </div>
+            <div class="stat-card glass-effect">
+                <div class="stat-info">
+                    <h4>Detection Speed</h4>
+                    <p id="kpi-speed">--</p>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-stopwatch"></i></div>
+            </div>
+        </div>
     </div>
 
-    <nav class="top-navbar">
-        <button id="theme-toggle" class="theme-toggle" title="Toggle Theme (T)"><i class="fa-solid fa-moon"></i></button>
-        <div class="user-profile">
-            <div class="avatar"></div>
-        </div>
-    </nav>
-</header>
-
-<!-- Hero Section -->
-<div class="hero-section glass-effect" style="padding: 2rem; border-radius: 16px; margin-bottom: 2rem; background: var(--primary-gradient); color: white; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--glow-shadow); animation: fadeInUp 0.5s ease-out;">
-    <div>
-        <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Welcome to MoodVision AI</h2>
-        <p style="font-size: 1.1rem; opacity: 0.9;">Smart Emotion Detection & Wellness Assistant powered by Computer Vision</p>
-    </div>
-    <i class="fa-solid fa-robot" style="font-size: 4rem; opacity: 0.8;"></i>
-</div>
-
-<!-- Animated Statistic Cards (KPIs) -->
-<div class="kpi-grid">
-    <div class="kpi-card glass-effect">
-        <div class="kpi-icon"><i class="fa-solid fa-database"></i></div>
-        <div class="kpi-info">
-            <h4>Total Analyses</h4>
-            <p id="kpi-total">0</p>
-        </div>
-    </div>
-    <div class="kpi-card glass-effect">
-        <div class="kpi-icon"><i class="fa-solid fa-calendar-day"></i></div>
-        <div class="kpi-info">
-            <h4>Today's Sessions</h4>
-            <p id="kpi-today">0</p>
-        </div>
-    </div>
-    <div class="kpi-card glass-effect">
-        <div class="kpi-icon"><i class="fa-solid fa-face-smile"></i></div>
-        <div class="kpi-info">
-            <h4>Current Emotion</h4>
-            <p id="kpi-current">--</p>
-        </div>
-    </div>
-    <div class="kpi-card glass-effect">
-        <div class="kpi-icon"><i class="fa-solid fa-chart-pie"></i></div>
-        <div class="kpi-info">
-            <h4>Avg Confidence</h4>
-            <p id="kpi-avg">0%</p>
-        </div>
-    </div>
-</div>
-
-<div class="dashboard-grid">
-    <!-- Camera & Upload Section -->
-    <div class="media-section">
-        <div class="card glass-effect">
-            <div class="card-header" style="justify-content: space-between;">
-                <div><i class="fa-solid fa-video"></i> Live Feed</div>
-                <div id="camera-status" style="font-size: 0.8rem; font-weight: bold; background: rgba(239,68,68,0.2); color: #ef4444; padding: 4px 10px; border-radius: 12px; display: flex; align-items: center; gap: 5px;">
-                    <div style="width: 8px; height: 8px; background: #ef4444; border-radius: 50%;"></div> Inactive
+    <div class="grid-12">
+        <!-- Live Camera Panel -->
+        <div class="col-8">
+            <div class="card glass-effect">
+                <div class="card-header">
+                    <div><i class="fa-solid fa-video"></i> Live Camera</div>
+                    <div id="camera-status" style="font-size: 0.8rem; background: rgba(239,68,68,0.2); color: #ef4444; padding: 4px 10px; border-radius: 12px; display: flex; align-items: center; gap: 5px;">
+                        <div style="width: 8px; height: 8px; background: #ef4444; border-radius: 50%;"></div> Inactive
+                    </div>
+                </div>
+                <div class="camera-container" id="webcam-placeholder">
+                    <div class="scanning-line" id="scanning-line"></div>
+                    <p id="webcam-text" style="color: var(--text-secondary);"><i class="fa-solid fa-camera" style="font-size: 2rem; display:block; margin-bottom: 1rem; text-align:center;"></i> System Offline</p>
+                    <video id="camera-stream" autoplay playsinline style="display: none;"></video>
+                    <canvas id="bounding-box-canvas" style="display: none;"></canvas>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button class="btn btn-primary" id="btn-start-camera" style="flex: 1;"><i class="fa-solid fa-play"></i> Initialize System</button>
+                    <button class="btn btn-danger" id="btn-stop-camera" style="flex: 1; display: none;"><i class="fa-solid fa-stop"></i> Terminate Feed</button>
+                    <button class="btn btn-accent" id="btn-analyze" style="flex: 1;"><i class="fa-solid fa-bolt"></i> Run Analysis</button>
                 </div>
             </div>
-            <div class="placeholder-area" id="webcam-placeholder" style="min-height: 350px;">
-                <i class="fa-solid fa-camera"></i>
-                <p id="webcam-text">Camera stream is offline</p>
-                <video id="camera-stream" autoplay playsinline style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; position: absolute; top: 0; left: 0;"></video>
-                <canvas id="bounding-box-canvas" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10;"></canvas>
-            </div>
-            <div style="display: flex; gap: 1rem;">
-                <button class="btn btn-primary" id="btn-start-camera" style="flex: 1;"><i class="fa-solid fa-play"></i> Start Camera</button>
-                <button class="btn btn-secondary" id="btn-stop-camera" style="flex: 1; display: none; color: #ef4444; border-color: #ef4444;"><i class="fa-solid fa-stop"></i> Stop Camera</button>
-            </div>
         </div>
 
-        <div class="card glass-effect">
-            <div class="card-header"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Media</div>
-            <div class="placeholder-area" id="upload-placeholder" style="cursor: pointer;">
-                <i class="fa-solid fa-image"></i>
-                <p id="upload-text">Drag & Drop or Click to Browse</p>
-                <img id="image-preview" src="" alt="Preview" style="display: none; width: 100%; height: 100%; object-fit: contain; border-radius: 12px; position: absolute; top: 0; left: 0; z-index: 5;">
-            </div>
-            <input type="file" id="file-upload" accept="image/*" style="display: none;">
-            <button class="btn btn-secondary" id="btn-upload-image" style="display: none;">Browse Files</button>
-        </div>
-    </div>
-
-    <!-- Analysis & Results Section -->
-    <div class="analysis-section">
-        <div class="card glass-effect" style="border-top: 4px solid var(--accent);">
-            <div class="card-header"><i class="fa-solid fa-microchip"></i> AI Analysis</div>
-            <div id="analysis-idle" style="text-align: center; color: var(--text-secondary); padding: 2rem 0;">
-                <i class="fa-solid fa-brain" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.2;"></i>
-                <p>Awaiting input stream...</p>
-            </div>
-            <div id="analysis-loading" style="display: none; text-align: center; padding: 2rem 0;">
-                <div class="loader-spinner"></div>
-                <p style="color: var(--accent); font-weight: 500;">Processing via FER+ ONNX Engine...</p>
-            </div>
-            
-            <div id="analysis-result" style="display: none; text-align: left;">
-                <h3 style="font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                    <span id="res-emoji"></span> <span id="res-emotion"></span>
-                </h3>
+        <!-- AI Result Panel -->
+        <div class="col-4">
+            <div class="card glass-effect" style="border-top: 4px solid var(--accent);">
+                <div class="card-header"><i class="fa-solid fa-microchip"></i> AI Result Panel</div>
                 
-                <div style="margin-bottom: 1.5rem;">
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                        <span>Confidence Model</span>
-                        <span id="res-confidence" style="font-weight: bold;"></span>
-                    </div>
-                    <div class="progress-container">
-                        <div id="res-confidence-bar" class="progress-bar"></div>
-                    </div>
+                <div id="analysis-idle" style="text-align: center; color: var(--text-secondary); padding: 4rem 0;">
+                    <i class="fa-solid fa-fingerprint" style="font-size: 4rem; opacity: 0.2; margin-bottom: 1rem;"></i>
+                    <p>Awaiting Neural Input...</p>
                 </div>
                 
-                <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 10px; font-family: monospace; color: var(--text-secondary);">
-                    <div style="margin-bottom: 0.5rem;"><i class="fa-solid fa-vector-square"></i> Face Box: <span id="res-box" style="color: #10b981;"></span></div>
-                    <div style="margin-bottom: 0.5rem;"><i class="fa-solid fa-user-check"></i> Detected: <span id="res-detected" style="color: #10b981;">True</span></div>
-                    <div><i class="fa-solid fa-stopwatch"></i> Processing Latency: <span id="res-time" style="color: var(--accent);"></span> ms</div>
-                </div>
-            </div>
-            
-            <button class="btn btn-accent" id="btn-analyze" style="margin-top: auto; padding: 1.25rem;"><i class="fa-solid fa-bolt"></i> Run Analysis</button>
-            <canvas id="hidden-canvas" style="display: none;"></canvas>
-        </div>
-
-        <div class="card glass-effect">
-            <div class="card-header"><i class="fa-solid fa-heart-pulse"></i> Wellness Assistant</div>
-            <div id="wellness-placeholder" style="text-align: center; color: var(--text-secondary); padding: 2rem 0;">
-                <i class="fa-solid fa-leaf" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                <p>Personalized wellness suggestions based on your state</p>
-            </div>
-            <div id="wellness-content" style="display: none; text-align: center; padding: 1rem;">
-                <i class="fa-solid fa-quote-left" style="font-size: 2rem; color: var(--glass-border); margin-bottom: 1rem;"></i>
-                <p id="wellness-quote" style="font-size: 1.1rem; font-style: italic; margin-bottom: 1.5rem; color: var(--text-primary);"></p>
-                <div style="background: var(--primary-gradient); padding: 1px; border-radius: 12px;">
-                    <div style="background: var(--bg-gradient); padding: 1rem; border-radius: 11px;">
-                        <p id="wellness-suggestion" style="font-weight: 500; color: var(--accent);"></p>
+                <div id="analysis-result" style="display: none; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                    <div class="progress-circle">
+                        <svg viewBox="0 0 120 120">
+                            <circle class="circle-bg" cx="60" cy="60" r="50"></circle>
+                            <circle class="circle-progress" id="result-svg-circle" cx="60" cy="60" r="50"></circle>
+                        </svg>
+                        <div class="circle-text" id="res-confidence">0%</div>
+                    </div>
+                    
+                    <h3 style="font-size: 2.5rem; margin: 1.5rem 0 0.5rem 0;">
+                        <span id="res-emoji"></span> <span id="res-emotion"></span>
+                    </h3>
+                    
+                    <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; font-family: monospace; text-align: left; margin-top: auto;">
+                        <div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                            <span><i class="fa-solid fa-user-check"></i> Face Detected:</span>
+                            <span id="res-detected" style="color: #10b981;">True</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span><i class="fa-solid fa-stopwatch"></i> Latency:</span>
+                            <span id="res-time" style="color: var(--accent);">0 ms</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- History & Analytics Section -->
-<div class="dashboard-grid" style="margin-top: 2rem; animation-delay: 0.6s;">
-    <div class="card glass-effect">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <div class="card-header" style="margin: 0;"><i class="fa-solid fa-clock-rotate-left"></i> Emotion History</div>
-            <button class="btn btn-secondary" id="btn-clear-history" style="padding: 0.5rem 1rem; font-size: 0.9rem;"><i class="fa-solid fa-trash-can"></i> Clear</button>
-        </div>
-        <div id="history-list" style="display: flex; flex-direction: column; gap: 0.75rem; overflow-y: auto; padding-right: 10px;">
-            <!-- History items injected via JS -->
-            <p style="color: var(--text-secondary); text-align: center; padding: 2rem 0;">No history recorded yet.</p>
-        </div>
-    </div>
-
-    <div class="card glass-effect">
-        <div class="card-header"><i class="fa-solid fa-chart-line"></i> Analytics Engine</div>
-        <div style="width: 100%; display: flex; flex-direction: column; gap: 2rem;">
-            <div style="height: 200px; display: flex; justify-content: center;">
-                <canvas id="emotion-chart"></canvas>
-            </div>
-            <div style="height: 200px;">
-                <canvas id="emotion-line-chart"></canvas>
+    <div class="grid-12">
+        <!-- Upload Section -->
+        <div class="col-4">
+            <div class="card glass-effect">
+                <div class="card-header"><i class="fa-solid fa-cloud-arrow-up"></i> Manual Upload</div>
+                <div class="upload-area" id="upload-placeholder">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p id="upload-text" style="font-weight: 500;">Drag & Drop Image</p>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">or click to browse local files</p>
+                    <img id="image-preview" src="" alt="Preview" style="display: none; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; position: absolute; z-index: 5;">
+                </div>
+                <input type="file" id="file-upload" accept="image/*" style="display: none;">
+                <button class="btn btn-outline" id="btn-upload-image" style="display: none; margin-top: 1rem; width: 100%;">Browse Files</button>
             </div>
         </div>
+
+        <!-- Wellness AI Section -->
+        <div class="col-8">
+            <div class="card glass-effect">
+                <div class="card-header"><i class="fa-solid fa-leaf"></i> Wellness AI Assistant</div>
+                <div id="wellness-placeholder" style="text-align: center; color: var(--text-secondary); padding: 4rem 0;">
+                    <i class="fa-solid fa-spa" style="font-size: 3rem; opacity: 0.3; margin-bottom: 1rem;"></i>
+                    <p>Detect an emotion to receive personalized physiological recommendations.</p>
+                </div>
+                
+                <div id="wellness-content" style="display: none; height: 100%;">
+                    <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.5rem; text-align: center; position: relative;">
+                        <i class="fa-solid fa-quote-left" style="position: absolute; top: 1rem; left: 1rem; font-size: 2rem; color: rgba(255,255,255,0.05);"></i>
+                        <p id="wellness-quote" style="font-size: 1.25rem; font-style: italic; position: relative; z-index: 1;"></p>
+                    </div>
+                    
+                    <div class="wellness-grid">
+                        <div class="wellness-card">
+                            <i class="fa-solid fa-person-running"></i>
+                            <h5>Activity</h5>
+                            <p id="wellness-activity">--</p>
+                        </div>
+                        <div class="wellness-card">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <h5>Productivity Tip</h5>
+                            <p id="wellness-tip">--</p>
+                        </div>
+                        <div class="wellness-card">
+                            <i class="fa-solid fa-music"></i>
+                            <h5>Music Profile</h5>
+                            <p id="wellness-music">--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <!-- Analytics Section -->
+    <div class="grid-12">
+        <div class="col-6">
+            <div class="card glass-effect">
+                <div class="card-header"><i class="fa-solid fa-chart-pie"></i> Emotion Distribution</div>
+                <div style="height: 250px; display: flex; justify-content: center;"><canvas id="chart-distribution"></canvas></div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="card glass-effect">
+                <div class="card-header"><i class="fa-solid fa-chart-line"></i> Confidence Trend</div>
+                <div style="height: 250px;"><canvas id="chart-trend"></canvas></div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="card glass-effect">
+                <div class="card-header"><i class="fa-solid fa-calendar-week"></i> Weekly Timeline</div>
+                <div style="height: 250px;"><canvas id="chart-weekly"></canvas></div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="card glass-effect">
+                <div class="card-header"><i class="fa-solid fa-chart-bar"></i> Today's Detection Count</div>
+                <div style="height: 250px;"><canvas id="chart-today"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent History Section -->
+    <div class="grid-12">
+        <div class="col-12">
+            <div class="card glass-effect">
+                <div class="card-header">
+                    <div><i class="fa-solid fa-clock-rotate-left"></i> System Log & History</div>
+                    <button class="btn btn-danger" id="btn-clear-history" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-trash-can"></i> Clear All Records</button>
+                </div>
+                <div class="timeline" id="history-list">
+                    <p style="color: var(--text-secondary); text-align: center; padding: 2rem 0;">No system logs available.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
-<!-- Modals -->
-<div id="about-modal" class="modal">
-    <div class="modal-content glass-effect">
-        <i class="fa-solid fa-xmark close-modal"></i>
-        <h2 style="margin-bottom: 1rem;"><i class="fa-solid fa-circle-info"></i> About MoodVision AI</h2>
-        <p style="margin-bottom: 1rem; color: var(--text-secondary);">A premium SaaS application that detects human emotions from streams and images using Computer Vision and ONNX Runtime.</p>
-        <p style="font-weight: 600; margin-bottom: 0.5rem;">Keyboard Shortcuts:</p>
-        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; color: var(--text-secondary);">
-            <li><kbd style="background: var(--glass-border); padding: 2px 8px; border-radius: 4px;">C</kbd> - Start Camera</li>
-            <li><kbd style="background: var(--glass-border); padding: 2px 8px; border-radius: 4px;">U</kbd> - Upload Image</li>
-            <li><kbd style="background: var(--glass-border); padding: 2px 8px; border-radius: 4px;">A</kbd> - Analyze Emotion</li>
-            <li><kbd style="background: var(--glass-border); padding: 2px 8px; border-radius: 4px;">T</kbd> - Toggle Theme</li>
-            <li><kbd style="background: var(--glass-border); padding: 2px 8px; border-radius: 4px;">Esc</kbd> - Close Modals</li>
-        </ul>
-    </div>
-</div>
-
-<div id="settings-modal" class="modal">
-    <div class="modal-content glass-effect">
-        <i class="fa-solid fa-xmark close-modal"></i>
-        <h2 style="margin-bottom: 1rem;"><i class="fa-solid fa-gear"></i> Settings</h2>
-        <p style="color: var(--text-secondary);">Application configuration preferences will be available here.</p>
-    </div>
-</div>
+<!-- Hidden Canvas for Thumbnails -->
+<canvas id="hidden-canvas" style="display: none;"></canvas>
 {% endblock %}
